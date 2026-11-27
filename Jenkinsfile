@@ -16,5 +16,21 @@ pipeline {
             }
         }
 
+        stage('Dependency Check') {
+            steps {
+                echo 'Scanning project dependencies...'
+
+                dependencyCheck(
+                    odcInstallation: 'Dependency-Check',
+                    additionalArguments: '--scan . --format XML --out dependency-check-report'
+                )
+
+                dependencyCheckPublisher(
+                    pattern: 'dependency-check-report/dependency-check-report.xml',
+                    skipNoReportFiles: true
+                )
+            }
+        }
+
     }
 }
