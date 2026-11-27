@@ -20,17 +20,24 @@ pipeline {
             steps {
                 echo 'Scanning project dependencies...'
 
-                dependencyCheck(
-                    odcInstallation: 'Dependency-Check',
-                    additionalArguments: '--scan . --format XML --out dependency-check-report'
-                )
+                withCredentials([
+                    string(credentialsId: 'nvd-api-key', variable: 'NVD_API_KEY')
+                ]) {
+                    dependencyCheck(
+                        odcInstallation: 'Dependency-Check',
+                        additionalArguments: "--scan . --format XML --out dependency-check-report --nvdApiKey ${env.NVD_API_KEY}"
+                    )
+                }
+            }
 
-                dependencyCheckPublisher(
-                    pattern: 'dependency-check-report/dependency-check-report.xml',
-                    skipNoReportFiles: true
-                )
+            post {
+                always {
+                    dependencyCheckPublisher(
+                        pattern: 'dependency-check-report/dependency-check-report.xml',
+                        skipNoReportFiles: true
+                    )
+                }
             }
         }
-
     }
 }
