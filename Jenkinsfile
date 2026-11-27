@@ -136,6 +136,7 @@ pipeline {
                     -v "$(pwd)/zap-reports:/zap/wrk/:rw" \
                     ghcr.io/zaproxy/zaproxy:stable \
                     zap-baseline.py \
+                    -I \
                     -t "http://192.168.49.2:30082/api/tasks" \
                     -r zap-report.html \
                     -J zap-report.json
