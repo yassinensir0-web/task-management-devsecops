@@ -22,15 +22,17 @@ pipeline {
                 withCredentials([
                     string(credentialsId: 'nvd-api-key', variable: 'NVD_API_KEY')
                 ]) {
-                    sh '''
-                        /var/lib/jenkins/tools/org.jenkinsci.plugins.DependencyCheck.tools.DependencyCheckInstallation/Dependency-Check/dependency-check/bin/dependency-check.sh \
-                        --project "Task Management API" \
-                        --scan . \
-                        --format XML \
-                        --out dependency-check-report \
-                        --data /var/lib/jenkins/.dependency-check \
-                        --nvdApiKey "$NVD_API_KEY"
-                    '''
+                  sh '''
+    export JAVA_OPTS="-Xmx1024m"
+
+    /var/lib/jenkins/tools/org.jenkinsci.plugins.DependencyCheck.tools.DependencyCheckInstallation/Dependency-Check/dependency-check/bin/dependency-check.sh \
+    --project "Task Management API" \
+    --scan . \
+    --format XML \
+    --out dependency-check-report \
+    --data /var/lib/jenkins/.dependency-check \
+    --nvdApiKey "$NVD_API_KEY"
+'''
                 }
             }
             post {
