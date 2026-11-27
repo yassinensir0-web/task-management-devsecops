@@ -124,6 +124,34 @@ pipeline {
                 }
             }
         }
+	stage('OWASP ZAP DAST') {
+            steps {
+                echo 'Running OWASP ZAP baseline security scan...'
+
+                sh '''
+                    mkdir -p zap-reports
+
+                    docker run --rm \
+                    --network host \
+                    -v "$(pwd)/zap-reports:/zap/wrk/:rw" \
+                    ghcr.io/zaproxy/zaproxy:stable \
+                    zap-baseline.py \
+                    -t "http://192.168.49.2:30082/api/tasks" \
+                    -r zap-report.html \
+                    -J zap-report.json
+                '''
+            }
+
+            post {
+                always {
+                    archiveArtifacts(
+                        artifacts: 'zap-reports/zap-report.html,zap-reports/zap-report.json',
+                        allowEmptyArchive: true,
+                        fingerprint: true
+                    )
+                }
+            }
+        }
     }
 }
 
