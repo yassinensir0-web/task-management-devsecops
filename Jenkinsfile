@@ -3,29 +3,11 @@ pipeline {
 
     stages {
 
-        stage('Verify NVD Credential') {
-            steps {
-                withCredentials([
-                    string(credentialsId: 'nvd-api-key', variable: 'NVD_API_KEY')
-                ]) {
-                    sh '''
-                        if [ -n "$NVD_API_KEY" ]; then
-                            echo "SUCCESS: NVD API key was loaded."
-                        else
-                            echo "ERROR: NVD API key is empty."
-                            exit 1
-                        fi
-                    '''
-                }
-            }
-        }
-
         stage('Build and Test') {
             steps {
                 echo 'Building the Spring Boot application...'
                 sh './mvnw clean verify'
             }
-
             post {
                 always {
                     junit 'target/surefire-reports/*.xml'
@@ -33,5 +15,32 @@ pipeline {
             }
         }
 
+        stage('Dependency Check') {
+            steps {
+                echo 'Scanning project dependencies...'
+
+                withCredentials([
+                    string(credentialsId: 'nvd-api-key', variable: 'NVD_API_KEY')
+                ]) {
+                    sh '''
+                        /var/lib/jenkins/tools/org.jenkinsci.plugins.DependencyCheck.tools.DependencyCheckInstallation/Dependency-Check/dependency-check/bin/dependency-check.sh \
+                        --project "Task Management API" \
+                        --scan . \
+                        --format XML \
+                        --out dependency-check-report \
+                        --data /var/lib/jenkins/.dependency-check \
+                        --nvdApiKey "$NVD_API_KEY"
+                    '''
+                }
+            }
+            post {
+                always {
+                    dependencyCheckPublisher(
+                        pattern: 'dependency-check-report/dependency-check-report.xml',
+                        skipNoReportFiles: true
+                    )
+                }
+            }
+        }
     }
 }
