@@ -14,7 +14,19 @@ pipeline {
                 }
             }
         }
+	stage('SonarCloud Analysis') {
+            steps {
+                echo 'Analyzing code with SonarCloud...'
 
+                withSonarQubeEnv('SonarCloud') {
+                    sh '''
+                        ./mvnw sonar:sonar \
+                        -Dsonar.projectKey=yassinensir0-web_task-management-devsecops \
+                        -Dsonar.organization=yassinensir0-web
+                    '''
+                }
+            }
+        }
         stage('Dependency Check') {
             steps {
                 echo 'Scanning project dependencies...'
