@@ -130,7 +130,7 @@ pipeline {
 
                 sh '''
                     mkdir -p zap-reports
-
+                    chmod 777 zap-reports
                     docker run --rm \
                     --network host \
                     -v "$(pwd)/zap-reports:/zap/wrk/:rw" \
