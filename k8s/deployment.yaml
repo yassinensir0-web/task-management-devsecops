@@ -21,7 +21,7 @@ spec:
     spec:
       containers:
         - name: taskmanager
-          image: yassinens/taskmanager:1.0
+          image: yassinens/taskmanager:2.0
           imagePullPolicy: Always
 
           ports:
