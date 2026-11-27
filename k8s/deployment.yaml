@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: taskmanager
+  labels:
+    app: taskmanager
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: taskmanager
+
+  template:
+    metadata:
+      labels:
+        app: taskmanager
+
+    spec:
+      containers:
+        - name: taskmanager
+          image: yassinens/taskmanager:1.0
+          imagePullPolicy: Always
+
+          ports:
+            - containerPort: 8082
+
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "100m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+
+          readinessProbe:
+            httpGet:
+              path: /api/tasks
+              port: 8082
+            initialDelaySeconds: 30
+            periodSeconds: 10
+
+          livenessProbe:
+            httpGet:
+              path: /api/tasks
+              port: 8082
+            initialDelaySeconds: 60
+            periodSeconds: 20
