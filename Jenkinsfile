@@ -36,13 +36,19 @@ pipeline {
                 }
             }
             post {
-                always {
-                    dependencyCheckPublisher(
-                        pattern: 'dependency-check-report/dependency-check-report.xml',
-                        skipNoReportFiles: true
-                    )
-                }
-            }
+    always {
+        dependencyCheckPublisher(
+            pattern: 'dependency-check-report/dependency-check-report.xml',
+            skipNoReportFiles: true
+        )
+
+        archiveArtifacts(
+            artifacts: 'dependency-check-report/dependency-check-report.xml',
+            allowEmptyArchive: true,
+            fingerprint: true
+        )
+    }
+}
         }
     }
 }
